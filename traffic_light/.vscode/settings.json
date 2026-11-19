@@ -31,5 +31,6 @@
     "--background-index",
     "--query-driver=**",
     "--compile-commands-dir=c:\\Users\\swift\\Documents\\GitHub\\esp project\\traffic_light\\build"
-  ]
+  ],
+  "idf.flashType": "JTAG"
 }
