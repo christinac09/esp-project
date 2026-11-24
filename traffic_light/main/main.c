@@ -31,7 +31,7 @@ void app_main(void)
 #define YELLOW_GPIO GPIO_NUM_33
 #define GREEN_GPIO GPIO_NUM_25
 #define TRAFFIC_LIGHT_PERIOD_MS 2000
-
+// make a struct for traffic light
 static char const *TAG = "traffic_light";
 
 void app_main(void)
