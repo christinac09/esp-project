@@ -5,7 +5,7 @@
 #include "esp_log.h"
 
 // blink code
-/* #define BLINK_GPIO GPIO_NUM_32
+#define BLINK_GPIO GPIO_NUM_32
 #define BLINK_Period_MS 1000
 
 static const char *TAG = "blink";
@@ -23,10 +23,10 @@ void app_main(void)
         level = !level;
         vTaskDelay(pdMS_TO_TICKS(BLINK_Period_MS));
     }
-} */
+}
 
 // traffic light code
-
+/*
 #define RED_GPIO GPIO_NUM_32 // these numbers are the GPIO pins on the ESP32 that are connected to the traffic light LEDs
 #define YELLOW_GPIO GPIO_NUM_33
 #define GREEN_GPIO GPIO_NUM_25
@@ -59,4 +59,4 @@ void app_main(void)
 
         vTask
     }
-}
+} */
