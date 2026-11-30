@@ -40,6 +40,11 @@ struct traffic_light traffic_light1 = {
     .yellow_gpio = GPIO_NUM_33,
     .green_gpio = GPIO_NUM_25,
 };
+struct traffic_light traffic_light2 = {
+    .red_gpio = GPIO_NUM_27,
+    .yellow_gpio = GPIO_NUM_14,
+    .green_gpio = GPIO_NUM_25,
+};
 
 static char const *TAG = "traffic_light";
 
@@ -74,3 +79,5 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
     }
 }
+
+// switch cases
