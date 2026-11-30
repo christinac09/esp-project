@@ -5,7 +5,7 @@
 #include "esp_log.h"
 
 // blink code
-#define BLINK_GPIO GPIO_NUM_32
+/* #define BLINK_GPIO GPIO_NUM_32
 #define BLINK_Period_MS 1000
 
 static const char *TAG = "blink";
@@ -23,40 +23,54 @@ void app_main(void)
         level = !level;
         vTaskDelay(pdMS_TO_TICKS(BLINK_Period_MS));
     }
-}
+} */
 
 // traffic light code
-/*
-#define RED_GPIO GPIO_NUM_32 // these numbers are the GPIO pins on the ESP32 that are connected to the traffic light LEDs
-#define YELLOW_GPIO GPIO_NUM_33
-#define GREEN_GPIO GPIO_NUM_25
 #define TRAFFIC_LIGHT_PERIOD_MS 2000
 // make a struct for traffic light
+struct traffic_light
+{
+    int red_gpio;
+    int yellow_gpio;
+    int green_gpio;
+};
+
+struct traffic_light traffic_light1 = {
+    .red_gpio = GPIO_NUM_32,
+    .yellow_gpio = GPIO_NUM_33,
+    .green_gpio = GPIO_NUM_25,
+};
+
 static char const *TAG = "traffic_light";
 
 void app_main(void)
 {
-    gpio_reset_pin(RED_GPIO);
-    gpio_reset_pin(YELLOW_GPIO);
-    gpio_reset_pin(GREEN_GPIO);
+    gpio_reset_pin(traffic_light1.red_gpio);
+    gpio_reset_pin(traffic_light1.yellow_gpio);
+    gpio_reset_pin(traffic_light1.green_gpio);
 
-    ESP_ERROR_CHECK(gpio_set_direction(RED_GPIO, GPIO_MODE_OUTPUT));
-    ESP_ERROR_CHECK(gpio_set_direction(YELLOW_GPIO, GPIO_MODE_OUTPUT));
-    ESP_ERROR_CHECK(gpio_set_direction(GREEN_GPIO, GPIO_MODE_OUTPUT));
-
-    uint32_t red_level = 0; // initial state of the red light is off
-    uint32_t yellow_level = 0;
-    uint32_t green_level = 0;
+    ESP_ERROR_CHECK(gpio_set_direction(traffic_light1.red_gpio, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_direction(traffic_light1.yellow_gpio, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_direction(traffic_light1.green_gpio, GPIO_MODE_OUTPUT));
 
     while (1)
     { // infinite loop
-        // ESP_LOGI(TAG, )
-        gpio_set_level(RED_GPIO, red_level);
-        gpio_set_level(YELLOW_GPIO, yellow_level);
-        gpio_set_level(GREEN_GPIO, green_level);
+        ESP_LOGI(TAG, "Red on");
+        gpio_set_level(traffic_light1.red_gpio, 1);
+        gpio_set_level(traffic_light1.yellow_gpio, 0);
+        gpio_set_level(traffic_light1.green_gpio, 0);
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
 
-        red_level = 1; // turn on red
+        ESP_LOGI(TAG, "Green on");
+        gpio_set_level(traffic_light1.red_gpio, 0);
+        gpio_set_level(traffic_light1.yellow_gpio, 0);
+        gpio_set_level(traffic_light1.green_gpio, 1);
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
 
-        vTask
+        ESP_LOGI(TAG, "Yellow on");
+        gpio_set_level(traffic_light1.red_gpio, 0);
+        gpio_set_level(traffic_light1.yellow_gpio, 1);
+        gpio_set_level(traffic_light1.green_gpio, 0);
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
     }
-} */
+}
