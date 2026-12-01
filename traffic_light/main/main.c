@@ -26,7 +26,7 @@ void app_main(void)
 } */
 
 // traffic light code
-#define TRAFFIC_LIGHT_PERIOD_MS 2000
+#define TRAFFIC_LIGHT_PERIOD_MS 500
 // make a struct for traffic light
 struct traffic_light
 {
@@ -41,9 +41,9 @@ struct traffic_light traffic_light1 = {
     .green_gpio = GPIO_NUM_25,
 };
 struct traffic_light traffic_light2 = {
-    .red_gpio = GPIO_NUM_27,
-    .yellow_gpio = GPIO_NUM_14,
-    .green_gpio = GPIO_NUM_25,
+    .red_gpio = GPIO_NUM_26,
+    .yellow_gpio = GPIO_NUM_27,
+    .green_gpio = GPIO_NUM_14,
 };
 
 static char const *TAG = "traffic_light";
