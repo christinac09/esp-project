@@ -9,7 +9,7 @@
 #include "esp_event.h"
 #include "nvs_flash.h"
 #include "mqtt_client.h"
-#include "secrets.h"
+#include "wifi.h"
 
 #define TRAFFIC_LIGHT_PERIOD_MS 1000
 #define WIFI_CONNECTED_BIT BIT0
@@ -18,36 +18,25 @@ static const char *TAG = "traffic_mqtt";
 static EventGroupHandle_t s_wifi_event_group;
 static esp_mqtt_client_handle_t mqtt_client = NULL;
 
-// the different traffic light states
-typedef enum
-{
-    LIGHT_STATE_GREEN,
-    LIGHT_STATE_YELLOW,
-    LIGHT_STATE_RED
-} light_state_t;
-
 struct traffic_light
 {
     int red_gpio;
     int yellow_gpio;
     int green_gpio;
     const char *mqtt_topic;
-    light_state_t state; // Each light tracks its own state
 };
 
-struct traffic_light light1 = {
+struct traffic_light traffic_light1 = {
     .red_gpio = GPIO_NUM_32,
     .yellow_gpio = GPIO_NUM_33,
     .green_gpio = GPIO_NUM_25,
-    .mqtt_topic = "traffic/light1",
-    .state = LIGHT_STATE_GREEN,
+    .mqtt_topic = "traffic/traffic_light1",
 };
-struct traffic_light light2 = {
+struct traffic_light traffic_light2 = {
     .red_gpio = GPIO_NUM_26,
     .yellow_gpio = GPIO_NUM_27,
     .green_gpio = GPIO_NUM_14,
-    .mqtt_topic = "traffic/light2",
-    .state = LIGHT_STATE_GREEN,
+    .mqtt_topic = "traffic/traffic_light2",
 };
 
 // Handles Wi-Fi connection events
@@ -115,36 +104,21 @@ void setup_light_gpios(struct traffic_light *l)
     ESP_ERROR_CHECK(gpio_set_direction(l->green_gpio, GPIO_MODE_OUTPUT));
 }
 
-// Function to update physical pins and publish MQTT based on a light's current state (green-->yellow-->red)
-void update_traffic_light(struct traffic_light *l) // *1
+void set_traffic_light_color(struct traffic_light *l, int red, int yellow, int green, const char *color_str)
 {
-    switch (l->state)
+    gpio_set_level(l->red_gpio, red);
+    gpio_set_level(l->yellow_gpio, yellow);
+    gpio_set_level(l->green_gpio, green);
+
+    if (mqtt_client != NULL)
     {
-    case LIGHT_STATE_GREEN:
-        gpio_set_level(l->red_gpio, 0);
-        gpio_set_level(l->yellow_gpio, 0);
-        gpio_set_level(l->green_gpio, 1);
-        esp_mqtt_client_publish(mqtt_client, l->mqtt_topic, "GREEN", 0, 1, 0);
-        break;
-
-    case LIGHT_STATE_YELLOW:
-        gpio_set_level(l->red_gpio, 0);
-        gpio_set_level(l->yellow_gpio, 1);
-        gpio_set_level(l->green_gpio, 0);
-        esp_mqtt_client_publish(mqtt_client, l->mqtt_topic, "YELLOW", 0, 1, 0);
-        break;
-
-    case LIGHT_STATE_RED:
-        gpio_set_level(l->red_gpio, 1);
-        gpio_set_level(l->yellow_gpio, 0);
-        gpio_set_level(l->green_gpio, 0);
-        esp_mqtt_client_publish(mqtt_client, l->mqtt_topic, "RED", 0, 1, 0);
-        break;
+        esp_mqtt_client_publish(mqtt_client, l->mqtt_topic, color_str, 0, 1, 0);
     }
 }
 
 void app_main(void)
 {
+    // initialize NVS (required for Wi-Fi)
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
     {
@@ -153,36 +127,28 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(ret);
 
+    // connect to Wi-Fi and start MQTT
     wifi_init_sta();
     mqtt_app_start();
 
-    setup_light_gpios(&light1);
-    setup_light_gpios(&light2);
+    setup_light_gpios(&traffic_light1);
+    setup_light_gpios(&traffic_light2);
 
     while (1)
     {
-        // green
-        light1.state = LIGHT_STATE_GREEN;
-        light2.state = LIGHT_STATE_GREEN;
-        update_traffic_light(&light1);
-        update_traffic_light(&light2);
-        ESP_LOGI(TAG, "Both lights green");
+        ESP_LOGI(TAG, "Both lights: GREEN");
+        set_traffic_light_color(&traffic_light1, 0, 0, 1, "GREEN");
+        set_traffic_light_color(&traffic_light2, 0, 0, 1, "GREEN");
         vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
 
-        // yellow
-        light1.state = LIGHT_STATE_YELLOW;
-        light2.state = LIGHT_STATE_YELLOW;
-        update_traffic_light(&light1);
-        update_traffic_light(&light2);
-        ESP_LOGI(TAG, "Both lights yellow");
-        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
+        ESP_LOGI(TAG, "Both lights: YELLOW");
+        set_traffic_light_color(&traffic_light1, 0, 1, 0, "YELLOW");
+        set_traffic_light_color(&traffic_light2, 0, 1, 0, "YELLOW");
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS / 2));
 
-        // red
-        light1.state = LIGHT_STATE_RED;
-        light2.state = LIGHT_STATE_RED;
-        update_traffic_light(&light1);
-        update_traffic_light(&light2);
-        ESP_LOGI(TAG, "Both lights red");
+        ESP_LOGI(TAG, "Both lights: RED");
+        set_traffic_light_color(&traffic_light1, 1, 0, 0, "RED");
+        set_traffic_light_color(&traffic_light2, 1, 0, 0, "RED");
         vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
     }
 }
