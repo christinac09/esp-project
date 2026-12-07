@@ -12,7 +12,7 @@ the code with switch cases
 #include "esp_event.h"
 #include "nvs_flash.h"
 #include "mqtt_client.h"
-#include "secrets.h"
+#include "wifi.h"
 
 #define TRAFFIC_LIGHT_PERIOD_MS 1000
 #define WIFI_CONNECTED_BIT BIT0
