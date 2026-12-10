@@ -3,44 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESP32 Traffic Light Control</title>
+  <title>ESP32 Traffic Light Dashboard</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
-    .status { font-weight: bold; margin: 0.5rem 0 1rem; }
-    button { margin-right: 0.4rem; padding: 0.4rem 0.75rem; cursor: pointer; }
+    .status { font-weight: bold; margin-top: 0.5rem; font-size: 1.1rem; }
   </style>
 </head>
 <body>
-  <h1>Traffic Light Controller</h1>
+  <h1>Traffic Light Status</h1>
   <div class="grid">
     <div class="card">
-      <h2>Light 1</h2>
+      <h2>Traffic Light 1</h2>
       <div class="status" id="status-traffic_light1">State: UNKNOWN</div>
-      <button onclick="setColor('traffic_light1', 'RED')">Red</button>
-      <button onclick="setColor('traffic_light1', 'YELLOW')">Yellow</button>
-      <button onclick="setColor('traffic_light1', 'GREEN')">Green</button>
     </div>
     <div class="card">
-      <h2>Light 2</h2>
+      <h2>Traffic Light 2</h2>
       <div class="status" id="status-traffic_light2">State: UNKNOWN</div>
-      <button onclick="setColor('traffic_light2', 'RED')">Red</button>
-      <button onclick="setColor('traffic_light2', 'YELLOW')">Yellow</button>
-      <button onclick="setColor('traffic_light2', 'GREEN')">Green</button>
     </div>
   </div>
 
   <script>
-    async function setColor(light, color) {
-      await fetch(`/api/lights/${light}/color`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ color }),
-      });
-      refreshStatus();
-    }
-
     async function refreshStatus() {
       const res = await fetch("/api/lights");
       const data = await res.json();
