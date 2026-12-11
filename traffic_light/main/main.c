@@ -95,19 +95,22 @@ void app_main(void) // esp32 starts running here
 
     while (1) // infinite loop
     {
-        ESP_LOGI(TAG, "Both lights: GREEN");
+        ESP_LOGI(TAG, "Light 1: GREEN | Light 2: RED");
         set_traffic_light_color(&traffic_light1, 0, 0, 1, "GREEN");
-        set_traffic_light_color(&traffic_light2, 0, 0, 1, "GREEN");
-        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
-
-        ESP_LOGI(TAG, "Both lights: YELLOW");
-        set_traffic_light_color(&traffic_light1, 0, 1, 0, "YELLOW");
-        set_traffic_light_color(&traffic_light2, 0, 1, 0, "YELLOW");
-        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS / 2));
-
-        ESP_LOGI(TAG, "Both lights: RED");
-        set_traffic_light_color(&traffic_light1, 1, 0, 0, "RED");
         set_traffic_light_color(&traffic_light2, 1, 0, 0, "RED");
         vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
+
+        ESP_LOGI(TAG, "Light 1: YELLOW | Light 2: RED");
+        set_traffic_light_color(&traffic_light1, 0, 1, 0, "YELLOW");
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS / 2));
+
+        ESP_LOGI(TAG, "Light 1: RED | Light 2: GREEN");
+        set_traffic_light_color(&traffic_light1, 1, 0, 0, "RED");
+        set_traffic_light_color(&traffic_light2, 0, 0, 1, "RED");
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
+
+        ESP_LOGI(TAG, "Light 1: RED | Light 2: YELLOW");
+        set_traffic_light_color(&traffic_light2, 0, 1, 0, "YELLOW");
+        vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS / 2));
     }
 }
