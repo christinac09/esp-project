@@ -4,38 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ESP32 Traffic Light Dashboard</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
-    .status { font-weight: bold; margin-top: 0.5rem; font-size: 1.1rem; }
-  </style>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <h1>Traffic Light Status</h1>
+  <p class="subtitle">Live MQTT feed from ESP32</p>
+
   <div class="grid">
-    <div class="card">
+    <div class="card" id="card-traffic_light1">
       <h2>Traffic Light 1</h2>
+      <div class="signal-box" aria-hidden="true">
+        <div class="lamp red" data-color="RED"></div>
+        <div class="lamp yellow" data-color="YELLOW"></div>
+        <div class="lamp green" data-color="GREEN"></div>
+      </div>
       <div class="status" id="status-traffic_light1">State: UNKNOWN</div>
     </div>
-    <div class="card">
+
+    <div class="card" id="card-traffic_light2">
       <h2>Traffic Light 2</h2>
+      <div class="signal-box" aria-hidden="true">
+        <div class="lamp red" data-color="RED"></div>
+        <div class="lamp yellow" data-color="YELLOW"></div>
+        <div class="lamp green" data-color="GREEN"></div>
+      </div>
       <div class="status" id="status-traffic_light2">State: UNKNOWN</div>
     </div>
   </div>
 
-  <script>
-    async function refreshStatus() {
-      const res = await fetch("/api/lights");
-      const data = await res.json();
-      for (const [light, value] of Object.entries(data)) {
-        const el = document.getElementById(`status-${light}`);
-        if (el) el.textContent = `State: ${value}`;
-      }
-    }
-
-    refreshStatus();
-    setInterval(refreshStatus, 1000);
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>

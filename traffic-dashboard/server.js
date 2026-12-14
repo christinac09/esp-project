@@ -5,7 +5,8 @@ const mqtt = require("mqtt");
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
 
-const BROKER_URI = "mqtt://100.101.74.222";
+//const BROKER_URI = "mqtt://100.101.74.222";
+const BROKER_URI = "mqtt://192.168.1.176";
 const TOPICS = ["traffic/traffic_light1", "traffic/traffic_light2"];
 
 const state = {
@@ -27,7 +28,14 @@ client.on("connect", () => {
 });
 
 client.on("message", (topic, payload) => {
-  const value = payload.toString().trim().toUpperCase();
+  const raw = payload.toString();
+  const value = raw.trim().toUpperCase();
+  const time = new Date().toISOString();
+
+  console.log(
+    `[${time}] MQTT received -> topic: "${topic}" | raw: "${raw}" | normalized: "${value}"`,
+  );
+
   if (topic === "traffic/traffic_light1") {
     state.traffic_light1 = value || "UNKNOWN";
   } else if (topic === "traffic/traffic_light2") {

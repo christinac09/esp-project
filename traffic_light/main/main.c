@@ -8,7 +8,7 @@
 #include "mqtt_client.h"
 #include "wifi.h"
 
-#define TRAFFIC_LIGHT_PERIOD_MS 1000
+#define TRAFFIC_LIGHT_PERIOD_MS 2000
 
 static const char *TAG = "traffic_mqtt";
 static esp_mqtt_client_handle_t mqtt_client = NULL; // global handle for the MQTT client
@@ -106,7 +106,7 @@ void app_main(void) // esp32 starts running here
 
         ESP_LOGI(TAG, "Light 1: RED | Light 2: GREEN");
         set_traffic_light_color(&traffic_light1, 1, 0, 0, "RED");
-        set_traffic_light_color(&traffic_light2, 0, 0, 1, "RED");
+        set_traffic_light_color(&traffic_light2, 0, 0, 1, "GREEN");
         vTaskDelay(pdMS_TO_TICKS(TRAFFIC_LIGHT_PERIOD_MS));
 
         ESP_LOGI(TAG, "Light 1: RED | Light 2: YELLOW");
