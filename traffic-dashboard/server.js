@@ -5,8 +5,7 @@ const mqtt = require("mqtt");
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
 
-//const BROKER_URI = "mqtt://100.101.74.222";
-const BROKER_URI = "mqtt://192.168.1.176";
+const BROKER_URI = process.env.MQTT_BROKER_URL || "mqtt://localhost:1883";
 const TOPICS = ["traffic/traffic_light1", "traffic/traffic_light2"];
 
 const state = {
