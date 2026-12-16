@@ -30,6 +30,7 @@ client.on("connect", () => {
 client.on("message", (topic, payload) => {
   const raw = payload.toString();
   const time = new Date().toISOString();
+  const value = raw.trim().toUpperCase(); // Normalize the value to uppercase for consistency
 
   console.log(`[${time}] MQTT received -> topic: "${topic}" | raw: "${raw}"`); // raw means the original message received from the MQTT broker before any processing
 
